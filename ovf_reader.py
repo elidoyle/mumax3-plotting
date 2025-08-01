@@ -371,7 +371,7 @@ def plotDifference2(field1, field2, coords1, coords2, zlayer=0, savefolder="/Use
 
 def plotDifference3_poster(field1, field2, coords1, coords2, header1:Header, header2:Header, zlayer=0, suptitle=None, suptitle_fontsize=20, savefolder="/Users/eli/CWRU/Berezovsky Lab/", filename="default.png", padwidth_pixels=50, x_padwidth_pixels=None, y_padwidth_pixels=None, blur=True, sigma=50.0, half=False, addNoise=False, SN_ratio=4, perlinScale=30, perlinOctaves=4, perlinPersistence=0.6, perlinSeed1=0, perlinSeed2=0, show=False, figsize=(10,8), plot_reflectivity=False, reflectivity_image_path=None):
     """
-    Plot field1-field2 from data in .ovf files
+    Plot field1-field2 from data in .ovf files made pretty for AVS poster
 
     Parameters:
         field1 (np.ndarray): Field 1, first item returned from calling load_ovf_text_with_coords on first .ovf file
@@ -413,6 +413,7 @@ def plotDifference3_poster(field1, field2, coords1, coords2, header1:Header, hea
         diff_slice_orig (2D np.array): The difference between field1 and field2 before noise and/or blur
         diff_slice (2D np.array): The difference between field1 and field2 after noise and/or blur; what is plotted
     """
+
     field1_reshaped = convertFieldToImage(field1, znodes=header1.znodes, xnodes=header1.xnodes, ynodes=header1.ynodes)
     field2_reshaped = convertFieldToImage(field2, znodes=header2.znodes, xnodes=header2.xnodes, ynodes=header2.ynodes)
 
@@ -430,17 +431,12 @@ def plotDifference3_poster(field1, field2, coords1, coords2, header1:Header, hea
     field1_slice = np.pad(field1_slice, pad_width=pad_width, mode='constant', constant_values=0)
     field2_slice = np.pad(field2_slice, pad_width=pad_width, mode='constant', constant_values=0)
 
-
     field1_slice_orig = field1_slice.copy()
     field2_slice_orig = field2_slice.copy()
 
     diff_slice_orig = field1_slice_orig - field2_slice_orig
 
     if addNoise:
-        # noise1 = np.random.uniform(size=field1_slice.shape)
-        # noise2 = np.random.uniform(size=field2_slice.shape)
-
-
         noise1 = generate_perlin_noise_3d(field1_slice.shape, scale=perlinScale, octaves=perlinOctaves, persistence=perlinPersistence, seed=perlinSeed1)
         noise1 = (field1.max() / SN_ratio) * noise1
 
@@ -456,7 +452,7 @@ def plotDifference3_poster(field1, field2, coords1, coords2, header1:Header, hea
     diff_slice = field1_slice - field2_slice
 
 
-    # Plot X and Y components
+    # Plot X, Y, and Z components and reflectivity
     fig, axs = plt.subplots(1, 4, figsize=figsize)#figsize=(18, 4))#, sharex=True, sharey=True)
     if suptitle is not None:
         fig.suptitle(suptitle, fontsize=suptitle_fontsize)
@@ -510,16 +506,11 @@ def plotDifference3_poster(field1, field2, coords1, coords2, header1:Header, hea
     Zcb.set_label("∆Mz", rotation=270, labelpad=labelpad)
 
 
-
     # Load the RGBA image
     image = Image.open(reflectivity_image_path).convert("L")  # "L" mode is (8-bit pixels, black and white)
 
     # Convert to grayscale
     ref = np.array(image)
-    # ref = grayscale_image
-
-
-    # ref = plt.imread("/Users/eli/Desktop/2um_squircle_graph.png")
 
     ref_padded = np.pad(ref, pad_width=((y_padwidth_pixels,y_padwidth_pixels), (x_padwidth_pixels,x_padwidth_pixels)), mode='constant', constant_values=0)
     if blur:
@@ -537,8 +528,7 @@ def plotDifference3_poster(field1, field2, coords1, coords2, header1:Header, hea
     for cb in [Xcb, Ycb, Zcb, refcb]:
         cb.ax.tick_params(labelsize=6)
 
-
-    extent = [-header1.R0, header1.R0, -header1.R1, header1.R1]
+    # extent = [-header1.R0, header1.R0, -header1.R1, header1.R1]
     xrange = header1.R0/2 + (x_padwidth_pixels * round(header1.xstepsize * 1e9))
     yrange = header1.R1/2 + (y_padwidth_pixels * round(header1.ystepsize * 1e9))
     extent = [-xrange, xrange, -yrange, yrange]
@@ -612,7 +602,6 @@ def plotDifference3(field1, field2, coords1, coords2, header1:Header, header2:He
         diff_slice (2D np.array): The difference between field1 and field2 after noise and/or blur; what is plotted
 
     """
-
 
     diff = np.zeros(field1.shape)
     for i in range(len(coords1)):
@@ -756,7 +745,7 @@ def plotDifference3(field1, field2, coords1, coords2, header1:Header, header2:He
 
 
 
-    extent = [-header1.R0, header1.R0, -header1.R1, header1.R1]
+    # extent = [-header1.R0, header1.R0, -header1.R1, header1.R1]
     xrange = header1.R0/2 + (pad_width[0][0] * round(header1.xstepsize * 1e9))
     yrange = header1.R1/2 + (pad_width[1][0] * round(header1.ystepsize * 1e9))
     extent = [-xrange, xrange, -yrange, yrange]

@@ -325,7 +325,7 @@ generate all
 #         filename=f"{11-i}-{11-i-1}.png"
 #     )
 
-def plot2fields():
+def plot_diff_of_2_fields():
     # coords1, field1 = load_ovf_text_with_coords("oommf_files/rotated_1um_square_4/data/rotated_1um_square_4-Oxs_TimeDriver-Magnetization-09.omf")
     # coords2, field2 = load_ovf_text_with_coords("oommf_files/rotated_1um_square_4/data/rotated_1um_square_4-Oxs_TimeDriver-Magnetization-11.omf")
 
